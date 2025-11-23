@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream Emotion & Theme Analyzer</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Poppins:wght@600;700;800&display=swap');
+
+        :root {
+            --bg-dark: #0a0e1f;
+            --bg-darker: #050609;
+            --bg-surface: #1a1d2e;
+            --bg-card: #16192b;
+            --text-primary: #e8eef7;
+            --text-secondary: #b4bcd4;
+            --text-muted: #7a84a0;
+            --neon-cyan: #00d9ff;
+            --neon-pink: #ff006e;
+            --neon-purple: #b537f2;
+            --neon-lime: #39ff14;
+            --border-color: #2d3447;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            overflow-x: hidden;
+        }
+
+        .slide {
+            width: 960px;
+            height: 540px;
+            margin: 0 auto 20px;
+            display: flex;
+            flex-shrink: 0;
+            overflow: hidden;
+            position: relative;
+            background-color: var(--bg-dark);
+        }
+
+        /* Utility Classes */
+        .row { flex-direction: row; }
+        .col { flex-direction: column; }
+        .center { justify-content: center; align-items: center; text-align: center; }
+        .space-between { justify-content: space-between; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .fill-width { flex: 1; }
+        .fill-height { flex: 1; display: flex; flex-direction: column; }
+        .gap-sm { gap: 0.75rem; }
+        .gap-md { gap: 1.25rem; }
+        .gap-lg { gap: 1.75rem; }
+        .gap-xl { gap: 2.5rem; }
+
+        .p-4 { padding: 1rem; }
+        .p-6 { padding: 1.5rem; }
+        .p-8 { padding: 2rem; }
+        .p-12 { padding: 3rem; }
+        .p-16 { padding: 4rem; }
+
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .mb-8 { margin-bottom: 2rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mt-6 { margin-top: 1.5rem; }
+        .mt-8 { margin-top: 2rem; }
+
+        /* Typography */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.2;
+            margin: 0;
+        }
+
+        h1 { font-size: 3.5rem; font-weight: 800; }
+        h2 { font-size: 2.5rem; font-weight: 700; }
+        h3 { font-size: 1.75rem; font-weight: 700; }
+        h4 { font-size: 1.5rem; font-weight: 600; }
+
+        .text-lg { font-size: 1.125rem; }
+        .text-base { font-size: 1rem; }
+        .text-sm { font-size: 0.875rem; }
+        .text-xs { font-size: 0.75rem; }
+
+        .font-bold { font-weight: 700; }
+        .font-semibold { font-weight: 600; }
+
+        /* Neon Glow Effects */
+        .glow-cyan {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 20px rgba(0, 217, 255, 0.4);
+        }
+
+        .glow-pink {
+            color: var(--neon-pink);
+            text-shadow: 0 0 20px rgba(255, 0, 110, 0.4);
+        }
+
+        .glow-purple {
+            color: var(--neon-purple);
+            text-shadow: 0 0 20px rgba(181, 55, 242, 0.4);
+        }
+
+        /* Card Styles */
+        .card {
+            background: linear-gradient(135deg, rgba(26, 29, 46, 0.8) 0%, rgba(22, 25, 43, 0.6) 100%);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(0, 217, 255, 0.5);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.15);
+        }
+
+        .card-pink {
+            border-color: rgba(255, 0, 110, 0.2);
+        }
+
+        .card-pink:hover {
+            border-color: rgba(255, 0, 110, 0.5);
+            box-shadow: 0 0 20px rgba(255, 0, 110, 0.15);
+        }
+
+        .icon-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            background: rgba(0, 217, 255, 0.1);
+            margin-bottom: 1rem;
+        }
+
+        .icon-box-pink {
+            background: rgba(255, 0, 110, 0.1);
+        }
+
+        /* Lists */
+        ul, ol {
+            margin-left: 1.5rem;
+            line-height: 1.8;
+        }
+
+        li {
+            margin-bottom: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        li strong {
+            color: var(--neon-cyan);
+        }
+
+        /* Divider */
+        .divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+            margin: 1.5rem 0;
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-block;
+            background: rgba(0, 217, 255, 0.1);
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-pink {
+            background: rgba(255, 0, 110, 0.1);
+            border-color: var(--neon-pink);
+            color: var(--neon-pink);
+        }
+
+        /* Accent Line */
+        .accent-line {
+            width: 4px;
+            height: 80px;
+            background: linear-gradient(180deg, var(--neon-cyan) 0%, var(--neon-pink) 100%);
+            border-radius: 2px;
+            margin-right: 1.5rem;
+        }
+
+        /* Process Flow */
+        .flow-step {
+            position: relative;
+            text-align: center;
+        }
+
+        .flow-arrow {
+            color: var(--neon-cyan);
+            font-size: 1.5rem;
+            margin: 0 0.5rem;
+        }
+
+        /* Chart Mock */
+        .chart-bar {
+            height: 120px;
+            background: rgba(0, 217, 255, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(180deg, var(--neon-cyan) 0%, var(--neon-purple) 100%);
+            border-radius: 8px;
+        }
+
+        .bar-fill-pink {
+            background: linear-gradient(180deg, var(--neon-pink) 0%, var(--neon-purple) 100%);
+        }
+
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, var(--neon-pink) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Slide 1: Title Slide -->
+    <section class="slide p-16 col center" style="background: linear-gradient(135deg, #050609 0%, #0a0e1f 50%, #1a0f2e 100%);">
+        <div class="accent-line" style="position: absolute; left: 40px; top: 50%; transform: translateY(-50%);"></div>
+        <h1 class="glow-cyan mb-4" style="font-size: 3rem;">Dream Emotion & Theme Analyzer</h1>
+        <p class="text-lg glow-pink mb-8" style="margin-top: 0.5rem;">A data-driven approach to understanding subconscious patterns</p>
+        <div class="divider" style="width: 200px; margin: 1.5rem auto;"></div>
+        <p class="text-base mb-6" style="color: var(--text-secondary);">by <strong style="color: var(--neon-cyan);">Daksh</strong> • <strong style="color: var(--neon-pink);">Himanshu Rawat</strong> • <strong style="color: var(--neon-purple);">Adityam Vashist</strong></p>
+        <div class="gap-sm" style="display: flex; gap: 0.75rem; justify-content: center; margin-top: 1rem;">
+            <span class="badge">Python</span>
+            <span class="badge badge-pink">Machine Learning</span>
+            <span class="badge">NLP</span>
+        </div>
+    </section>
+
+    <!-- Slide 2: Introduction -->
+    <section class="slide p-16 col center" style="background-color: var(--bg-dark);">
+        <h2 class="glow-cyan mb-12">Why Dream Analysis Matters</h2>
+        <div class="row gap-lg fill-width items-center">
+            <div class="fill-width card">
+                <div class="icon-box">💭</div>
+                <h4 style="color: var(--text-primary); margin-bottom: 0.5rem;">Emotional Signals</h4>
+                <p style="color: var(--text-secondary); font-size: 0.95rem;">Dreams contain emotional signals and subconscious themes</p>
+            </div>
+            <div class="fill-width card">
+                <div class="icon-box">❓</div>
+                <h4 style="color: var(--text-primary); margin-bottom: 0.5rem;">Interpretation Gap</h4>
+                <p style="color: var(--text-secondary); font-size: 0.95rem;">People struggle to interpret dreams accurately</p>
+            </div>
+            <div class="fill-width card">
+                <div class="icon-box">🤖</div>
+                <h4 style="color: var(--text-primary); margin-bottom: 0.5rem;">AI Solution</h4>
+                <p style="color: var(--text-secondary); font-size: 0.95rem;">AI can classify emotions + themes automatically</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 3: Problem Statement -->
+    <section class="slide p-16 col" style="background-color: var(--bg-dark);">
+        <h2 class="glow-pink mb-8">The Problem</h2>
+        <div class="row gap-lg fill-width">
+            <div style="flex: 1;" class="accent-line"></div>
+            <div style="flex: 4;">
+                <ul class="text-lg" style="list-style: none;">
+                    <li style="margin-bottom: 1.25rem;"><strong>Subjectivity:</strong> Dream interpretation is inconsistent and biased</li>
+                    <li style="margin-bottom: 1.25rem;"><strong>Unrecognized Patterns:</strong> Emotions like stress, fear, and guilt remain hidden</li>
+                    <li style="margin-bottom: 1.25rem;"><strong>Time Consuming:</strong> Manual analysis requires significant effort</li>
+                    <li style="margin-bottom: 1.25rem;"><strong>Lack of Insights:</strong> Missing opportunity for self-reflection and wellness</li>
+                </ul>
+            </div>
+        </div>
+        <div class="divider" style="margin-top: 2rem;"></div>
+        <p class="text-base mt-4 glow-cyan" style="font-weight: 600;">Goal: Automatically classify dream emotions & themes using NLP + ML</p>
+    </section>
+
+    <!-- Slide 4: Dataset Overview -->
+    <section class="slide p-16 col center" style="background-color: var(--bg-dark);">
+        <h2 class="glow-cyan mb-10">Dataset Overview</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; width: 100%; max-width: 800px;">
+            <div class="card">
+                <p class="text-base" style="color: var(--neon-cyan); font-weight: 700; margin-bottom: 0.5rem;">Dataset Size</p>
+                <h3 style="color: var(--text-primary); font-size: 2.5rem;">9,000+</h3>
+                <p style="color: var(--text-secondary); font-size: 0.95rem;">Dream journal entries</p>
+            </div>
+            <div class="card card-pink">
+                <p class="text-base" style="color: var(--neon-pink); font-weight: 700; margin-bottom: 0.5rem;">Data Balance</p>
+                <h3 style="color: var(--text-primary); font-size: 2.5rem;">Balanced</h3>
+                <p style="color: var(--text-secondary); font-size: 0.95rem;">Across all labels</p>
+            </div>
+        </div>
+        <div class="mt-8" style="background: rgba(0, 217, 255, 0.05); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem;">
+            <p style="color: var(--text-secondary); margin-bottom: 0.75rem;"><strong style="color: var(--neon-cyan);">Features:</strong></p>
+            <p class="text-base" style="color: var(--text-secondary);">journal_text • main_emotion • dream_theme • intensity_score • realism_score • metadata</p>
+        </div>
+    </section>
+
+    <!-- Slide 5: Data Preprocessing -->
+    <section class="slide p-16 col" style="background-color: var(--bg-dark);">
+        <h2 class="glow-purple mb-6">Data Preprocessing Pipeline</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 1.5rem;">
+            <div class="card" style="padding: 1.5rem;">
+                <div class="icon-box" style="width: 50px; height: 50px; font-size: 24px;">T</div>
+                <h4 style="color: var(--neon-cyan); margin-bottom: 0.5rem; font-size: 1.25rem;">Text Cleaning</h4>
+                <p class="text-xs" style="color: var(--text-secondary);">Remove noise and normalize</p>
+            </div>
+            <div class="card" style="padding: 1.5rem;">
+                <div class="icon-box" style="width: 50px; height: 50px; font-size: 24px;">L</div>
+                <h4 style="color: var(--neon-cyan); margin-bottom: 0.5rem; font-size: 1.25rem;">Lemmatization</h4>
+                <p class="text-xs" style="color: var(--text-secondary);">Normalize word forms</p>
+            </div>
+            <div class="card" style="padding: 1.5rem;">
+                <div class="icon-box" style="width: 50px; height: 50px; font-size: 24px;">V</div>
+                <h4 style="color: var(--neon-cyan); margin-bottom: 0.5rem; font-size: 1.25rem;">TF-IDF</h4>
+                <p class="text-xs" style="color: var(--text-secondary);">Convert to numbers</p>
+            </div>
+            <div class="card" style="padding: 1.5rem;">
+                <div class="icon-box icon-box-pink" style="width: 50px; height: 50px; font-size: 24px;">N</div>
+                <h4 style="color: var(--neon-pink); margin-bottom: 0.5rem; font-size: 1.25rem;">Nightmare Rule</h4>
+                <p class="text-xs" style="color: var(--text-secondary);">Detect dark patterns</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 6: ML Approach -->
+    <section class="slide p-16 col" style="background-color: var(--bg-dark);">
+        <h2 class="glow-cyan mb-8">Machine Learning Approach</h2>
+        <div class="row gap-lg fill-width mt-4" style="align-items: flex-start;">
+            <div class="fill-width card">
+                <h4 style="color: var(--neon-cyan); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.75rem;"><span>😰</span> Emotion Classifier</h4>
+                <p class="text-sm mb-4" style="color: var(--text-secondary); font-weight: 600;">Logistic Regression</p>
+                <p class="text-xs" style="color: var(--text-muted); line-height: 1.6;">Outputs: Anxiety, Fear, Joy, Calm, Sadness, Anger</p>
+            </div>
+            <div class="fill-width card card-pink">
+                <h4 style="color: var(--neon-pink); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.75rem;"><span>🌍</span> Theme Classifier</h4>
+                <p class="text-sm mb-4" style="color: var(--text-secondary); font-weight: 600;">Logistic Regression</p>
+                <p class="text-xs" style="color: var(--text-muted); line-height: 1.6;">Outputs: Space, Nature, Love, Adventure, Fantasy</p>
+            </div>
+        </div>
+        <div class="mt-6" style="background: rgba(255, 0, 110, 0.05); border-left: 4px solid var(--neon-pink); padding: 1rem; border-radius: 8px;">
+            <p class="text-sm" style="color: var(--text-secondary);"><strong style="color: var(--neon-pink);">Why Logistic Regression?</strong> Fast training, high accuracy on text, interpretable, robust for multi-class classification</p>
+        </div>
+    </section>
+
+    <!-- Slide 7: System Architecture -->
+    <section class="slide p-16 col center" style="background-color: var(--bg-dark);">
+        <h2 class="glow-cyan mb-8">System Architecture Flow</h2>
+        <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1rem; margin-top: 1.5rem;">
+            <div style="display: flex; align-items: center; gap: 1rem; width: 100%; justify-content: center;">
+                <div class="card" style="width: 100px; height: 70px; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+                    <p class="text-sm font-bold" style="color: var(--neon-cyan);">Input</p>
+                </div>
+                <div style="width: 30px; height: 3px; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple)); border-radius: 2px;"></div>
+                <div class="card" style="width: 100px; height: 70px; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+                    <p class="text-sm font-bold" style="color: var(--neon-cyan);">Clean</p>
+                </div>
+                <div style="width: 30px; height: 3px; background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink)); border-radius: 2px;"></div>
+                <div class="card" style="width: 100px; height: 70px; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+                    <p class="text-sm font-bold" style="color: var(--neon-cyan);">Extract</p>
+                </div>
+            </div>
+            <div style="width: 3px; height: 25px; background: linear-gradient(180deg, var(--neon-cyan), var(--neon-pink)); border-radius: 2px;"></div>
+            <div style="display: flex; align-items: center; gap: 1rem; width: 100%; justify-content: center;">
+                <div class="card card-pink" style="width: 100px; height: 70px; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+                    <p class="text-sm font-bold" style="color: var(--neon-pink);">Emotion</p>
+                </div>
+                <div style="width: 30px; height: 3px; background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple)); border-radius: 2px;"></div>
+                <div class="card card-pink" style="width: 100px; height: 70px; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+                    <p class="text-sm font-bold" style="color: var(--neon-pink);">Theme</p>
+                </div>
+                <div style="width: 30px; height: 3px; background: linear-gradient(90deg, var(--neon-purple), var(--neon-cyan)); border-radius: 2px;"></div>
+                <div class="card" style="width: 100px; height: 70px; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+                    <p class="text-sm font-bold" style="color: var(--neon-cyan);">Report</p>
+                </div>
+            </div>
+            <p class="text-xs mt-4" style="color: var(--text-secondary); text-align: center;">Word Cloud + Insights + PDF Export</p>
+        </div>
+    </section>
+
+    <!-- Slide 8: Streamlit App Features -->
+    <section class="slide p-16 col" style="background-color: var(--bg-dark);">
+        <h2 class="glow-pink mb-6">Streamlit App Features</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 1.5rem;">
+            <div class="card" style="padding: 1.25rem;">
+                <h4 style="color: var(--neon-cyan); margin-bottom: 0.5rem; font-size: 1.15rem;">Real-Time</h4>
+                <p class="text-xs" style="color: var(--text-secondary);">Instant predictions with scores</p>
+            </div>
+            <div class="card" style="padding: 1.25rem;">
+                <h4 style="color: var(--neon-cyan); margin-bottom: 0.5rem; font-size: 1.15rem;">Word Cloud</h4>
+                <p class="text-xs" style="color: var(--text-secondary);">Visual keyword representation</p>
+            </div>
+            <div class="card card-pink" style="padding: 1.25rem;">
+                <h4 style="color: var(--neon-pink); margin-bottom: 0.5rem; font-size: 1.15rem;">Detection</h4>
+                <p class="text-xs" style="color: var(--text-secondary);">Smart nightmare override</p>
+            </div>
+            <div class="card card-pink" style="padding: 1.25rem;">
+                <h4 style="color: var(--neon-pink); margin-bottom: 0.5rem; font-size: 1.15rem;">PDF Export</h4>
+                <p class="text-xs" style="color: var(--text-secondary);">Auto-generated reports</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 9: UI Demo -->
+    <section class="slide p-16 col center" style="background-color: var(--bg-dark);">
+        <h2 class="glow-cyan mb-10">UI Demo: Streamlit Interface</h2>
+        <div style="background: linear-gradient(135deg, rgba(0, 217, 255, 0.05) 0%, rgba(255, 0, 110, 0.05) 100%); border: 2px solid var(--neon-cyan); border-radius: 12px; padding: 2rem; width: 100%; max-width: 700px;">
+            <div style="margin-bottom: 1.5rem;">
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.5rem;">Input Dream Text</p>
+                <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem; min-height: 80px; color: var(--text-muted);">
+                    [Dream Text Textarea]
+                </div>
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+                <button style="background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple)); color: var(--bg-dark); border: none; padding: 0.75rem 2rem; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%;">Analyze Dream</button>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div style="background: var(--bg-surface); border: 1px solid rgba(0, 217, 255, 0.2); border-radius: 8px; padding: 1rem; text-align: center;">
+                    <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.5rem;">Emotions</p>
+                    <p class="text-base" style="color: var(--neon-cyan); font-weight: 600;">[Results]</p>
+                </div>
+                <div style="background: var(--bg-surface); border: 1px solid rgba(255, 0, 110, 0.2); border-radius: 8px; padding: 1rem; text-align: center;">
+                    <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.5rem;">Themes</p>
+                    <p class="text-base" style="color: var(--neon-pink); font-weight: 600;">[Results]</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 10: Results & Evaluation -->
+    <section class="slide p-16 col" style="background-color: var(--bg-dark);">
+        <h2 class="glow-purple mb-6">Results & Evaluation</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem; margin-top: 1.5rem;">
+            <div>
+                <h4 style="color: var(--neon-cyan); margin-bottom: 1rem; font-size: 1.25rem;">Emotions</h4>
+                <div class="chart-bar" style="height: 80px;"><div class="bar-fill" style="height: 92%;"></div></div>
+                <p class="text-xs" style="color: var(--text-secondary); text-align: center; margin-top: 0.5rem;">92% Accuracy</p>
+            </div>
+            <div>
+                <h4 style="color: var(--neon-pink); margin-bottom: 1rem; font-size: 1.25rem;">Themes</h4>
+                <div class="chart-bar" style="height: 80px;"><div class="bar-fill bar-fill-pink" style="height: 94%;"></div></div>
+                <p class="text-xs" style="color: var(--text-secondary); text-align: center; margin-top: 0.5rem;">94% Accuracy</p>
+            </div>
+        </div>
+        <div class="mt-4" style="background: rgba(57, 255, 20, 0.05); border-left: 4px solid var(--neon-lime); padding: 0.75rem; border-radius: 8px;">
+            <p class="text-xs" style="color: var(--text-secondary);"><strong style="color: var(--neon-lime);">Success:</strong> Balanced dataset ensures reliable classification</p>
+        </div>
+    </section>
+
+    <!-- Slide 11: Conclusion -->
+    <section class="slide p-16 col center" style="background-color: var(--bg-dark);">
+        <h2 class="gradient-text mb-10" style="font-size: 2.75rem;">Conclusion</h2>
+        <ul class="text-lg" style="max-width: 700px; list-style: none; line-height: 1.8;">
+            <li style="margin-bottom: 1rem; color: var(--text-secondary);"><strong style="color: var(--neon-cyan);">✓</strong> Successful NLP pipeline for dream analysis</li>
+            <li style="margin-bottom: 1rem; color: var(--text-secondary);"><strong style="color: var(--neon-cyan);">✓</strong> ML models deliver reliable extraction</li>
+            <li style="margin-bottom: 1rem; color: var(--text-secondary);"><strong style="color: var(--neon-cyan);">✓</strong> Extensible framework for wellness apps</li>
+            <li style="margin-bottom: 1rem; color: var(--text-secondary);"><strong style="color: var(--neon-cyan);">✓</strong> Bridges dreams and mental health insights</li>
+        </ul>
+    </section>
+
+    <!-- Slide 12: Future Scope -->
+    <section class="slide p-16 col" style="background-color: var(--bg-dark);">
+        <h2 class="glow-pink mb-6">Future Enhancements</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 1.5rem;">
+            <div class="card" style="padding: 1.25rem;">
+                <h4 style="color: var(--neon-cyan); margin-bottom: 0.5rem; font-size: 1.15rem;">Advanced Models</h4>
+                <p class="text-xs" style="color: var(--text-secondary);">LSTM & Transformers</p>
+            </div>
+            <div class="card" style="padding: 1.25rem;">
+                <h4 style="color: var(--neon-cyan); margin-bottom: 0.5rem; font-size: 1.15rem;">Voice Input</h4>
+                <p class="text-xs" style="color: var(--text-secondary);">Speech-to-text support</p>
+            </div>
+            <div class="card card-pink" style="padding: 1.25rem;">
+                <h4 style="color: var(--neon-pink); margin-bottom: 0.5rem; font-size: 1.15rem;">Multi-Language</h4>
+                <p class="text-xs" style="color: var(--text-secondary);">Global language support</p>
+            </div>
+            <div class="card card-pink" style="padding: 1.25rem;">
+                <h4 style="color: var(--neon-pink); margin-bottom: 0.5rem; font-size: 1.15rem;">Dream Diary</h4>
+                <p class="text-xs" style="color: var(--text-secondary);">Long-term analytics</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 13: Thank You -->
+    <section class="slide p-16 col center" style="background: linear-gradient(135deg, #1a0f2e 0%, #050609 50%, #0a0e1f 100%);">
+        <div class="accent-line" style="position: absolute; right: 40px; top: 50%; transform: translateY(-50%);"></div>
+        <h1 class="glow-cyan mb-6">Thank You!</h1>
+        <p class="text-2xl glow-pink mb-8">Questions & Discussion</p>
+        <div class="divider" style="width: 200px; margin: 1.5rem auto;"></div>
+        <p class="text-base" style="color: var(--text-secondary); margin-top: 1.5rem;">Dream Emotion & Theme Analyzer | Powered by ML & NLP</p>
+    </section>
+
+</body>
+</html>
